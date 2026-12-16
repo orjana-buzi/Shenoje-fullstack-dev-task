@@ -73,13 +73,10 @@ export default function TrashPage() {
         title="Koshi"
         description="Shënimet në kosh nuk shihen nga askush, as nga ata me të cilët i keni ndarë."
       />
-      {notes ? (
-        <TrashList notes={notes} />
-      ) : error ? (
-        <ErrorState message={error.message} onRetry={refetch} />
-      ) : (
-        <Skeleton />
-      )}
+      {/* Also above an already loaded list, when reloading it fails. */}
+      {error && <ErrorState message={error.message} onRetry={refetch} />}
+      {notes && <TrashList notes={notes} />}
+      {!notes && !error && <Skeleton />}
     </>
   );
 }

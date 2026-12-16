@@ -45,13 +45,10 @@ export default function NoteList({ title, notesQuery, emptyState }) {
           className="min-w-40 flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-base sm:w-64 sm:flex-none pointer-fine:text-sm placeholder:text-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
         />
       </PageHeader>
-      {notes ? (
-        <NoteCards notes={notes} search={search} emptyState={emptyState} />
-      ) : error ? (
-        <ErrorState message={error.message} onRetry={refetch} />
-      ) : (
-        <Skeleton />
-      )}
+      {/* Also above an already loaded list, when reloading it fails. */}
+      {error && <ErrorState message={error.message} onRetry={refetch} />}
+      {notes && <NoteCards notes={notes} search={search} emptyState={emptyState} />}
+      {!notes && !error && <Skeleton />}
     </>
   );
 }
