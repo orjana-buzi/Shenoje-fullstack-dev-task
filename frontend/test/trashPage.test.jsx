@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockApi } from '../test-support/api.js';
 import { renderPage } from '../test-support/renderPage.jsx';
@@ -36,4 +36,31 @@ test('a double click or Escape does not delete', async () => {
   await userEvent.keyboard('{Escape}');
   expect(getButton('Fshi përgjithmonë')).toBeTruthy();
   expect(requests).not.toContain(deleteRequest);
+});
+
+test('bulk delete needs a second click and keeps the failed note selected', async () => {
+  const requests = mockApi({
+    'GET /trash': { notes: [trashedNote, { ...trashedNote, id: 6, title: 'Buxheti' }] },
+    'DELETE /trash/5': {},
+    'DELETE /trash/6': { status: 500, message: 'Ndodhi një gabim në server.' },
+  });
+  renderPage('/trash');
+
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Zgjidh të gjitha' }));
+  const toolbar = within(screen.getByRole('group', { name: 'Shënimet e zgjedhura' }));
+  await userEvent.click(toolbar.getByRole('button', { name: 'Fshi përgjithmonë' }));
+  expect(requests).not.toContain('DELETE /trash/5');
+
+  // The reload after the delete.
+  mockApi({
+    'GET /trash': { notes: [{ ...trashedNote, id: 6, title: 'Buxheti' }] },
+    'DELETE /trash/5': {},
+    'DELETE /trash/6': { status: 500, message: 'Ndodhi një gabim në server.' },
+  });
+  await userEvent.click(toolbar.getByRole('button', { name: 'Konfirmo fshirjen' }));
+
+  expect(await screen.findByText('1 shënim u fshi përgjithmonë, 1 jo')).toBeTruthy();
+  expect(screen.getByText('Ndodhi një gabim në server.')).toBeTruthy();
+  expect(screen.queryByText('Retrospektiva')).toBeNull();
+  expect(screen.getByRole('checkbox', { name: 'Buxheti' }).checked).toBe(true);
 });

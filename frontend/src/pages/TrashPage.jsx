@@ -1,29 +1,66 @@
 import { useState } from 'react';
-import { useTrashedNotes } from '../api/hooks.js';
+import { useIsMutating } from '@tanstack/react-query';
+import { useDeleteNotes, useIsBulkRunning, useRestoreNotes, useTrashedNotes } from '../api/hooks.js';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import TrashItem from '../components/TrashItem.jsx';
+import TrashToolbar from '../components/TrashToolbar.jsx';
+
+const BULK = 'bulk';
 
 function TrashList({ notes }) {
-  const [confirmingId, setConfirmingId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [confirmingId, setConfirmingId] = useState(null); // A note id or BULK.
+  const restoreNotes = useRestoreNotes();
+  const deleteNotes = useDeleteNotes();
+  const isBulkRunning = useIsBulkRunning();
+  const isAnyChanging = useIsMutating() > 0;
 
   if (notes.length === 0) {
     return <EmptyState title="Koshi është bosh" description="Shënimet që hidhni në kosh shfaqen këtu." />;
   }
 
+  const allIds = notes.map(({ id }) => id);
+  // Notes that left the trash don't count.
+  const selectedInTrash = allIds.filter((id) => selectedIds.includes(id));
+
+  const select = (ids) => {
+    setSelectedIds(ids);
+    setConfirmingId(null);
+  };
+  const changeConfirming = (id) => (isConfirming) => setConfirmingId(isConfirming ? id : null);
+
   return (
-    <ul className="divide-y divide-slate-100 text-sm">
-      {notes.map((note) => (
-        <TrashItem
-          key={note.id}
-          note={note}
-          isConfirming={note.id === confirmingId}
-          onConfirmingChange={(isConfirming) => setConfirmingId(isConfirming ? note.id : null)}
-        />
-      ))}
-    </ul>
+    <>
+      <TrashToolbar
+        selectedCount={selectedInTrash.length}
+        totalCount={notes.length}
+        onSelectAll={(isSelected) => select(isSelected ? allIds : [])}
+        onRestore={() => restoreNotes.mutate(selectedInTrash)}
+        onDelete={() => deleteNotes.mutate(selectedInTrash)}
+        isConfirming={confirmingId === BULK}
+        onConfirmingChange={changeConfirming(BULK)}
+        isDisabled={isAnyChanging}
+      />
+      <ul className="divide-y divide-slate-100 text-sm">
+        {notes.map((note) => (
+          <TrashItem
+            key={note.id}
+            note={note}
+            isSelected={selectedInTrash.includes(note.id)}
+            isAnySelected={selectedInTrash.length > 0}
+            onSelectedChange={(isSelected) =>
+              select(isSelected ? [...selectedInTrash, note.id] : selectedInTrash.filter((id) => id !== note.id))
+            }
+            isConfirming={confirmingId === note.id}
+            onConfirmingChange={changeConfirming(note.id)}
+            isDisabled={isBulkRunning}
+          />
+        ))}
+      </ul>
+    </>
   );
 }
 

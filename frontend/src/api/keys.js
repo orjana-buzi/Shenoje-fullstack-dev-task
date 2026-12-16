@@ -3,5 +3,6 @@ export const userKeys = {
   all: ['user'],
   lists: (userId) => ['user', userId, 'list'],
   list: (userId, name) => ['user', userId, 'list', name],
+  bulkTrash: (userId) => ['user', userId, 'bulkTrash'],
   note: (userId, noteId) => ['user', userId, 'note', noteId],
 };

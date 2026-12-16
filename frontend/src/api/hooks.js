@@ -107,3 +107,62 @@ export const useDeleteNote = (noteId) =>
     successTitle: 'Shënimi u fshi përgjithmonë',
     errorTitle: 'Shënimi nuk u fshi',
   });
+
+const countNotes = (count) => (count === 1 ? '1 shënim' : `${count} shënime`);
+
+// One request per note. The ones that fail stay in the trash.
+const useBulkTrashAction = ({ getPath, method, getVerb }) => {
+  const { userId } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const showToast = useToast();
+
+  return useMutation({
+    mutationKey: userKeys.bulkTrash(userId),
+    mutationFn: (noteIds) =>
+      Promise.allSettled(noteIds.map((id) => apiRequest(getPath(id), { userId, method }))),
+    onMutate: () => showToast(null),
+    onSuccess: (results, noteIds) => {
+      const doneIds = noteIds.filter((_, index) => results[index].status === 'fulfilled');
+      const failedCount = noteIds.length - doneIds.length;
+      const doneTitle = `${countNotes(doneIds.length)} ${getVerb(doneIds.length)}`;
+
+      if (failedCount === 0) {
+        showToast({ title: doneTitle });
+      } else {
+        showToast({
+          title:
+            doneIds.length > 0
+              ? `${doneTitle}, ${failedCount} jo`
+              : `${countNotes(failedCount)} nuk ${getVerb(failedCount)}`,
+          message: results.find(({ status }) => status === 'rejected').reason.message,
+          isError: true,
+        });
+      }
+
+      queryClient.setQueryData(userKeys.list(userId, 'trash'), (notes) =>
+        notes?.filter(({ id }) => !doneIds.includes(id)),
+      );
+      return queryClient.invalidateQueries({ queryKey: userKeys.lists(userId) });
+    },
+  });
+};
+
+// Also true after leaving the trash and coming back.
+export const useIsBulkRunning = () => {
+  const { userId } = useCurrentUser();
+  return useIsMutating({ mutationKey: userKeys.bulkTrash(userId) }) > 0;
+};
+
+export const useRestoreNotes = () =>
+  useBulkTrashAction({
+    getPath: (noteId) => `/trash/${noteId}/restore`,
+    method: 'POST',
+    getVerb: (count) => (count === 1 ? 'u rikthye' : 'u rikthyen'),
+  });
+
+export const useDeleteNotes = () =>
+  useBulkTrashAction({
+    getPath: (noteId) => `/trash/${noteId}`,
+    method: 'DELETE',
+    getVerb: (count) => (count === 1 ? 'u fshi përgjithmonë' : 'u fshinë përgjithmonë'),
+  });

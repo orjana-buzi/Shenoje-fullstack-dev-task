@@ -1,59 +1,49 @@
-import { useEffect, useRef } from 'react';
 import { useDeleteNote, useRestoreNote } from '../api/hooks.js';
 import { formatDate } from '../lib/format.js';
+import ConfirmDeleteButton from './ConfirmDeleteButton.jsx';
 
-// One double click or a held Enter must not do two things.
-const isDoubleClick = (event) => event.detail > 1;
-const ignoreHeldEnter = (event) => {
-  if (event.key === 'Enter' && event.repeat) event.preventDefault();
-};
-
-export default function TrashItem({ note, isConfirming, onConfirmingChange }) {
+export default function TrashItem({
+  note,
+  isSelected,
+  isAnySelected,
+  onSelectedChange,
+  isConfirming,
+  onConfirmingChange,
+  isDisabled,
+}) {
   const restoreNote = useRestoreNote(note.id);
   const deleteNote = useDeleteNote(note.id);
-  const deleteButtonRef = useRef(null);
 
-  const isBusy = restoreNote.isPending || deleteNote.isPending;
+  const isBusy = isDisabled || restoreNote.isPending || deleteNote.isPending;
   const titleId = `trash-note-${note.id}`;
 
-  // Escape or a click anywhere else cancels the delete.
-  useEffect(() => {
-    if (!isConfirming) return undefined;
-
-    const cancelOnEscape = ({ key }) => key === 'Escape' && onConfirmingChange(false);
-    const cancelOnClickOutside = ({ target }) =>
-      !deleteButtonRef.current.contains(target) && onConfirmingChange(false);
-
-    document.addEventListener('keydown', cancelOnEscape);
-    document.addEventListener('pointerdown', cancelOnClickOutside);
-    return () => {
-      document.removeEventListener('keydown', cancelOnEscape);
-      document.removeEventListener('pointerdown', cancelOnClickOutside);
-    };
-  }, [isConfirming, onConfirmingChange]);
-
+  // The second click of a double click could land on the next note.
   const handleRestore = (event) => {
-    if (!isDoubleClick(event)) restoreNote.mutate();
-  };
-
-  const handleDelete = (event) => {
-    if (isDoubleClick(event)) return;
-
-    onConfirmingChange(!isConfirming);
-    if (isConfirming) deleteNote.mutate();
+    if (event.detail <= 1) restoreNote.mutate();
   };
 
   return (
     <li
-      className={`flex flex-wrap items-center gap-3 px-6 py-3 sm:flex-nowrap ${isConfirming ? 'bg-red-50/50' : ''}`}
+      className={`grid grid-cols-[1fr_auto] items-center gap-3 px-6 py-3 sm:flex ${isConfirming ? 'bg-red-50/50' : ''}`}
     >
-      <div className="mr-auto wrap-anywhere">
-        <p id={titleId} className="font-medium">
-          {note.title}
-        </p>
-        <p className="text-xs text-slate-500">Hedhur në kosh më {formatDate(note.trashedAt)}</p>
-      </div>
-      <div className="flex shrink-0 gap-3">
+      <label className="flex items-center gap-3 sm:mr-auto">
+        <input
+          type="checkbox"
+          aria-labelledby={titleId}
+          checked={isSelected}
+          onChange={(event) => onSelectedChange(event.target.checked)}
+          disabled={isBusy}
+          className="size-4 shrink-0 accent-brand-600"
+        />
+        <span className="wrap-anywhere">
+          <span id={titleId} className="block font-medium">
+            {note.title}
+          </span>
+          <span className="block text-xs text-slate-500">Hedhur në kosh më {formatDate(note.trashedAt)}</span>
+        </span>
+      </label>
+      {/* On a phone, the buttons above the list take over once something is selected. */}
+      <div className={isAnySelected ? 'hidden sm:contents' : 'contents'}>
         <button
           type="button"
           aria-describedby={titleId}
@@ -63,17 +53,13 @@ export default function TrashItem({ note, isConfirming, onConfirmingChange }) {
         >
           Rikthe
         </button>
-        <button
-          ref={deleteButtonRef}
-          type="button"
+        <ConfirmDeleteButton
           aria-describedby={titleId}
-          onClick={handleDelete}
-          onKeyDown={ignoreHeldEnter}
+          isConfirming={isConfirming}
+          onConfirmingChange={onConfirmingChange}
+          onDelete={() => deleteNote.mutate()}
           disabled={isBusy}
-          className={`w-40 rounded-md py-1 disabled:opacity-50 ${isConfirming ? 'bg-red-600 font-medium text-white' : 'text-red-600 hover:bg-red-50'}`}
-        >
-          {isConfirming ? 'Konfirmo fshirjen' : 'Fshi përgjithmonë'}
-        </button>
+        />
       </div>
     </li>
   );
