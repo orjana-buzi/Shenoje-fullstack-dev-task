@@ -7,6 +7,7 @@ import { notesRouter } from './notes/routes.js';
 import { trashRouter } from './trash/routes.js';
 
 export const app = express();
+app.disable('x-powered-by');
 app.use(cors());
 
 app.get('/api/health', async (_req, res) => {

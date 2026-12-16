@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import TrashItem from '../components/TrashItem.jsx';
 import TrashToolbar from '../components/TrashToolbar.jsx';
+import { usePageTitle } from '../lib/usePageTitle.js';
 
 const BULK = 'bulk';
 
@@ -66,6 +67,7 @@ function TrashList({ notes }) {
 
 export default function TrashPage() {
   const { data: notes, error, refetch } = useTrashedNotes();
+  usePageTitle('Koshi');
 
   return (
     <>

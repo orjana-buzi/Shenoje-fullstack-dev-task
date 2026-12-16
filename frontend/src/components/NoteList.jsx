@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePageTitle } from '../lib/usePageTitle.js';
 import EmptyState from './EmptyState.jsx';
 import ErrorState from './ErrorState.jsx';
 import NoteCard from './NoteCard.jsx';
@@ -32,6 +33,7 @@ function NoteCards({ notes, search, emptyState }) {
 export default function NoteList({ title, notesQuery, emptyState }) {
   const [search, setSearch] = useState('');
   const { data: notes, error, refetch } = notesQuery;
+  usePageTitle(title);
 
   return (
     <>
