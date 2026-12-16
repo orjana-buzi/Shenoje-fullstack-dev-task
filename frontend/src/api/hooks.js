@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useToast } from '../components/Toast.jsx';
 import { useCurrentUser } from '../user/CurrentUserContext.jsx';
 import { apiRequest } from './client.js';
 import { userKeys } from './keys.js';
@@ -15,3 +16,56 @@ const useNoteList = (name, path) => {
 export const useOwnNotes = () => useNoteList('own', '/notes');
 export const useSharedNotes = () => useNoteList('shared', '/notes/shared');
 export const useTrashedNotes = () => useNoteList('trash', '/trash');
+
+export const useNote = (noteId) => {
+  const { userId } = useCurrentUser();
+  const noteKey = userKeys.note(userId, noteId);
+  const isChanging = useIsMutating({ mutationKey: noteKey }) > 0;
+
+  return useQuery({
+    queryKey: noteKey,
+    queryFn: async () => (await apiRequest(`/notes/${encodeURIComponent(noteId)}`, { userId })).note,
+    // Never start editing from an old copy.
+    gcTime: 0,
+    enabled: !isChanging,
+  });
+};
+
+// The toasts live here so they also show after the user leaves the page.
+export const useSaveNote = (noteId) => {
+  const { userId } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const showToast = useToast();
+  const noteKey = userKeys.note(userId, String(noteId));
+
+  return useMutation({
+    mutationKey: noteKey,
+    mutationFn: async (changes) =>
+      (await apiRequest(`/notes/${noteId}`, { userId, method: 'PATCH', body: changes })).note,
+    onMutate: () => showToast(null),
+    onError: ({ message }) => showToast({ title: 'Shënimi nuk u ruajt', message, isError: true }),
+    onSuccess: (note) => {
+      showToast({ title: 'Shënimi u ruajt' });
+      // Skip a note that is no longer open.
+      queryClient.setQueryData(noteKey, (current) => current && note);
+      return queryClient.invalidateQueries({ queryKey: userKeys.lists(userId) });
+    },
+  });
+};
+
+export const useTrashNote = (noteId) => {
+  const { userId } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const showToast = useToast();
+
+  return useMutation({
+    mutationKey: userKeys.note(userId, String(noteId)),
+    mutationFn: () => apiRequest(`/notes/${noteId}`, { userId, method: 'DELETE' }),
+    onMutate: () => showToast(null),
+    onError: ({ message }) => showToast({ title: 'Shënimi nuk u hodh në kosh', message, isError: true }),
+    onSuccess: () => {
+      showToast({ title: 'Shënimi u hodh në kosh' });
+      return queryClient.invalidateQueries({ queryKey: userKeys.lists(userId) });
+    },
+  });
+};

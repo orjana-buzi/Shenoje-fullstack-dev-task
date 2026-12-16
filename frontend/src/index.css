@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* Design tokens from design/mockup.html. Use them or replace them. */
 @theme {
@@ -8,4 +9,10 @@
   --color-brand-500: #3b6cf6;
   --color-brand-600: #2952e3;
   --color-brand-700: #2141c4;
+}
+
+/* The typography plugin adds quote marks and backticks that aren't in the note. */
+.prose :is(code, blockquote p)::before,
+.prose :is(code, blockquote p)::after {
+  content: none;
 }
