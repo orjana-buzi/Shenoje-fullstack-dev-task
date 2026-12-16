@@ -1,0 +1,22 @@
+import { useCurrentUser } from '../user/CurrentUserContext.jsx';
+
+export default function UserPicker() {
+  const { users, userId, switchUser } = useCurrentUser();
+
+  return (
+    <label className="block text-xs text-slate-500">
+      Përdoruesi
+      <select
+        value={userId}
+        onChange={(event) => switchUser(Number(event.target.value))}
+        className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900"
+      >
+        {users.map(({ id, name }) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
