@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { app } from '../src/app.js';
 import { pool } from '../src/db.js';
+import { deleteTestUsers } from './fixtures.js';
 
 // Not in test/, because node:test would run it as a test.
 const server = app.listen(0);
@@ -10,6 +11,7 @@ await once(server, 'listening');
 
 after(async () => {
   server.close();
+  await deleteTestUsers();
   await pool.end();
 });
 

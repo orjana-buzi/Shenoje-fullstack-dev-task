@@ -18,6 +18,6 @@ export const handleUnknownRoute = () => {
 
 // Express needs all four arguments here.
 export const handleError = (error, _req, res, _next) => {
-  const { status, message } = toAppError(error);
-  res.status(status).json({ success: false, message });
+  const { status, message, fieldErrors } = toAppError(error);
+  res.status(status).json({ success: false, message, errors: fieldErrors });
 };
