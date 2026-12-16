@@ -1,5 +1,7 @@
 # Notes
 
+Video walkthrough (about 2 minutes, no sound): https://www.loom.com/share/58e4f9ec9eec4730bd30bc0d6038d5c4
+
 Everything required is done, and so are the three optional items: restoring or deleting several notes together in Koshi, the warning for unsaved changes, and the frontend tests.
 
 ## How to run
