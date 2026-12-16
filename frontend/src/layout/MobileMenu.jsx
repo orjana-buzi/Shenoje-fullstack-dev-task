@@ -8,7 +8,7 @@ export default function MobileMenu() {
   const menuRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
 
-  // Close after choosing a view, and on the back button.
+  // Close on the back button.
   useEffect(() => menuRef.current.close(), [locationKey]);
 
   // Close when the screen gets wide enough for the sidebar, e.g. a rotated phone.
@@ -26,8 +26,9 @@ export default function MobileMenu() {
     setIsOpen(true);
   };
 
-  const closeOnBackdrop = ({ target }) => {
-    if (target === menuRef.current) menuRef.current.close();
+  const closeOnChoice = ({ target }) => {
+    const isOutside = target === menuRef.current;
+    if (isOutside || target.closest('a')) menuRef.current.close();
   };
 
   return (
@@ -47,7 +48,7 @@ export default function MobileMenu() {
       <dialog
         ref={menuRef}
         aria-label="Menyja"
-        onClick={closeOnBackdrop}
+        onClick={closeOnChoice}
         onClose={() => setIsOpen(false)}
         className="h-dvh max-h-none backdrop:bg-[rgb(15_23_42/0.4)]"
       >

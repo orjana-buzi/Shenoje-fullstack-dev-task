@@ -48,7 +48,8 @@ export const useSaveNote = (noteId) => {
       showToast({ title: 'Shënimi u ruajt' });
       // Skip a note that is no longer open.
       queryClient.setQueryData(noteKey, (current) => current && note);
-      return queryClient.invalidateQueries({ queryKey: userKeys.lists(userId) });
+      // Not returned: the save is done, the lists can reload on their own.
+      queryClient.invalidateQueries({ queryKey: userKeys.lists(userId) });
     },
   });
 };

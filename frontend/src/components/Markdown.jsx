@@ -2,10 +2,17 @@ import { Component } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+// Scrolls without changing the URL, which would bypass the unsaved-changes warning.
+const scrollToFootnote = (event) => {
+  event.preventDefault();
+  const id = event.currentTarget.hash.slice(1);
+  document.getElementById(id)?.scrollIntoView({ block: 'center' });
+};
+
 // A new tab, so a click in the preview doesn't lose the edit. Footnotes stay on the page.
 function NoteLink({ node, href, ...props }) {
-  const newTab = href?.startsWith('#') ? {} : { target: '_blank', rel: 'noopener noreferrer' };
-  return <a href={href} {...props} {...newTab} />;
+  if (href?.startsWith('#')) return <a href={href} {...props} onClick={scrollToFootnote} />;
+  return <a href={href} {...props} target="_blank" rel="noopener noreferrer" />;
 }
 
 // A wide table scrolls on its own instead of breaking words.
