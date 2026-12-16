@@ -4,6 +4,7 @@ import { apiRequest } from '../api/client.js';
 import { userKeys } from '../api/keys.js';
 import ErrorState from '../components/ErrorState.jsx';
 import Skeleton from '../components/Skeleton.jsx';
+import { readItem, writeItem } from '../lib/storage.js';
 
 const STORAGE_KEY = 'shenime.userId';
 
@@ -13,7 +14,7 @@ export const useCurrentUser = () => use(CurrentUserContext);
 
 export function CurrentUserProvider({ children }) {
   const queryClient = useQueryClient();
-  const [savedId, setSavedId] = useState(() => Number(localStorage.getItem(STORAGE_KEY)));
+  const [savedId, setSavedId] = useState(() => Number(readItem(STORAGE_KEY)));
   const { data: users, error, refetch } = useQuery({
     queryKey: ['users'],
     queryFn: async () => (await apiRequest('/users')).users,
@@ -21,11 +22,12 @@ export function CurrentUserProvider({ children }) {
 
   if (error && !users) return <ErrorState message={error.message} onRetry={refetch} />;
   if (!users) return <Skeleton />;
+  if (users.length === 0) return <ErrorState message="Nuk ka asnjë përdorues." onRetry={refetch} />;
 
   const { id: userId } = users.find(({ id }) => id === savedId) ?? users[0];
 
   const switchUser = (id) => {
-    localStorage.setItem(STORAGE_KEY, id);
+    writeItem(STORAGE_KEY, id);
     setSavedId(id);
     queryClient.removeQueries({ queryKey: userKeys.all });
   };

@@ -77,9 +77,9 @@ export function UnsavedChangesProvider({ children }) {
       {(blocker.state === 'blocked' || waiting) && (
         <ConfirmDialog
           title="Keni ndryshime të paruajtura"
-          text="Nëse largoheni tani, ndryshimet mund të humbasin."
+          text="Nëse vazhdoni, ndryshimet mund të humbasin."
           safeLabel="Qëndro"
-          dangerLabel="Largohu pa ruajtur"
+          dangerLabel="Vazhdo pa ruajtur"
           onSafe={handleStay}
           onDanger={handleLeave}
         />

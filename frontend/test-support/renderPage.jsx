@@ -4,6 +4,7 @@ import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { queryClient } from '../src/api/queryClient.js';
 import { ToastProvider } from '../src/components/Toast.jsx';
 import { UnsavedChangesProvider } from '../src/layout/UnsavedChanges.jsx';
+import UserPicker from '../src/layout/UserPicker.jsx';
 import NotePage from '../src/pages/NotePage.jsx';
 import NotesPage from '../src/pages/NotesPage.jsx';
 import TrashPage from '../src/pages/TrashPage.jsx';
@@ -11,11 +12,12 @@ import { CurrentUserProvider } from '../src/user/CurrentUserContext.jsx';
 
 const layout = (
   <UnsavedChangesProvider>
+    <UserPicker />
     <Outlet />
   </UnsavedChangesProvider>
 );
 
-// The real pages without the sidebar.
+// The real pages with only the user picker around them.
 export const renderPage = (path) => {
   const router = createMemoryRouter(
     [

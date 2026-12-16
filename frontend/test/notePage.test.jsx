@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDraftKey } from '../src/lib/drafts.js';
@@ -72,7 +72,7 @@ test('leaving with unsaved changes asks first', async () => {
   expect((await findTitle()).value).toBe('Takimi javor!');
 
   await userEvent.click(backLink);
-  await clickButton('Largohu pa ruajtur');
+  await clickButton('Vazhdo pa ruajtur');
   expect(await screen.findByText('Nuk keni asnjë shënim')).toBeTruthy();
 });
 
@@ -84,7 +84,7 @@ test('trashing a note with unsaved changes asks first', async () => {
   expect(await screen.findByRole('dialog')).toBeTruthy();
   expect(requests).not.toContain('DELETE /notes/7');
 
-  await clickButton('Largohu pa ruajtur');
+  await clickButton('Vazhdo pa ruajtur');
   expect(await screen.findByText('Nuk keni asnjë shënim')).toBeTruthy();
   expect(requests).toContain('DELETE /notes/7');
 });
@@ -111,4 +111,34 @@ test('text left behind by a refresh can be continued', async () => {
   await clickButton('Vazhdo');
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Titulli' }).value).toBe(draft.title));
   expect(screen.getByRole('textbox', { name: 'Përmbajtja' }).value).toBe(draft.body);
+});
+
+test('a note still opens when the browser blocks localStorage', async () => {
+  const blocked = () => {
+    throw new DOMException('Access denied', 'SecurityError');
+  };
+  vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked, clear: () => {} });
+  openNote(ownNote);
+
+  const title = await findTitle();
+  await userEvent.type(title, '!');
+  expect(title.value).toBe('Takimi javor!');
+});
+
+test('a damaged draft is ignored', async () => {
+  localStorage.setItem(getDraftKey(currentUser.id, ownNote.id), '{}');
+  openNote(ownNote);
+
+  expect((await findTitle()).value).toBe('Takimi javor');
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('a note that fails to load shows the message from the API and can be retried', async () => {
+  const message = 'Shënimi nuk u gjet.';
+  openNote(ownNote, { 'GET /notes/7': { status: 404, message } });
+  expect(await screen.findByText(message)).toBeTruthy();
+
+  mockApi({ 'GET /notes/7': { note: ownNote } });
+  await clickButton('Provo përsëri');
+  expect((await findTitle()).value).toBe('Takimi javor');
 });

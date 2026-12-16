@@ -90,7 +90,7 @@ export default function NoteEditor({ note }) {
           <FieldError id="title-error" message={fieldErrors.title} />
         </div>
         <p className="text-xs text-slate-500">
-          {formatMeeting(note)} · Ndryshuar {formatTimeAgo(note.updatedAt)}
+          {formatMeeting(note)} · Ndryshuar {formatTimeAgo(savedNote.updatedAt)}
         </p>
         <BodyField value={body} onChange={setBody} error={fieldErrors.body} />
       </div>

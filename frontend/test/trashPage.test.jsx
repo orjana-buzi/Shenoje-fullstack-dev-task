@@ -38,6 +38,15 @@ test('a double click or Escape does not delete', async () => {
   expect(requests).not.toContain(deleteRequest);
 });
 
+test('a note can be restored', async () => {
+  const requests = mockApi({ 'GET /trash': { notes: [trashedNote] }, 'POST /trash/5/restore': {} });
+  renderPage('/trash');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Rikthe' }));
+  expect(await screen.findByText('Shënimi u rikthye')).toBeTruthy();
+  expect(requests).toContain('POST /trash/5/restore');
+});
+
 test('bulk delete needs a second click and keeps the failed note selected', async () => {
   const requests = mockApi({
     'GET /trash': { notes: [trashedNote, { ...trashedNote, id: 6, title: 'Buxheti' }] },
