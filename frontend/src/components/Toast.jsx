@@ -5,7 +5,7 @@ const SUCCESS_DURATION_MS = 4000;
 const ToastContext = createContext(null);
 
 // showToast({ title, message, isError }), or showToast(null) to close it.
-export const useToast = () => use(ToastContext).showToast;
+export const useToast = () => use(ToastContext);
 
 function Toast({ toast, showToast }) {
   const { title, message, isError } = toast;
@@ -38,23 +38,16 @@ function Toast({ toast, showToast }) {
   );
 }
 
-export function ToastArea({ className = 'bottom-4' }) {
-  const { toast, showToast } = use(ToastContext);
-
-  return (
-    <div role="status" className={`fixed right-4 left-4 z-30 sm:left-auto sm:w-96 ${className}`}>
-      {toast && <Toast toast={toast} showToast={showToast} />}
-    </div>
-  );
-}
-
 export function ToastProvider({ children }) {
   const [toast, showToast] = useState(null);
 
   return (
-    <ToastContext value={{ toast, showToast }}>
+    <ToastContext value={showToast}>
       {children}
-      <ToastArea />
+      {/* On a phone, above the tabs. */}
+      <div role="status" className="fixed right-4 bottom-18 left-4 z-30 sm:left-auto sm:w-96 md:bottom-4">
+        {toast && <Toast toast={toast} showToast={showToast} />}
+      </div>
     </ToastContext>
   );
 }

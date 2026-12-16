@@ -12,8 +12,8 @@ export default function UserPicker() {
 
   return (
     <label className="block text-xs text-slate-500">
-      Përdoruesi
-      <span className="relative mt-1 block">
+      <span className="sr-only md:not-sr-only">Përdoruesi</span>
+      <span className="relative block md:mt-1">
         <select
           value={userId}
           onChange={handleChange}
