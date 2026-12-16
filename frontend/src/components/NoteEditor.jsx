@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSaveNote, useTrashNote } from '../api/hooks.js';
-import { useUnsavedChanges } from '../layout/UnsavedChanges.jsx';
+import { useConfirmLeave, useUnsavedChanges } from '../layout/UnsavedChanges.jsx';
 import { getDraftKey, readDraft, removeDraft, useKeepDraft } from '../lib/drafts.js';
 import { formatMeeting, formatTimeAgo } from '../lib/format.js';
 import { useCurrentUser } from '../user/CurrentUserContext.jsx';
@@ -25,6 +25,7 @@ export default function NoteEditor({ note }) {
   const saveNote = useSaveNote(note.id);
   const trashNote = useTrashNote(note.id);
   const navigate = useNavigate();
+  const confirmLeave = useConfirmLeave();
 
   const isBusy = saveNote.isPending || trashNote.isPending;
   const fieldErrors = saveNote.error?.fieldErrors ?? {};
@@ -61,7 +62,7 @@ export default function NoteEditor({ note }) {
       <NoteHeader backTo="/notes" backLabel="Shënimet e mia">
         <button
           type="button"
-          onClick={() => trashNote.mutate()}
+          onClick={() => confirmLeave(() => trashNote.mutate())}
           disabled={isBusy}
           className="rounded-lg px-3 py-1.5 text-red-600 hover:bg-red-50 disabled:opacity-50"
         >

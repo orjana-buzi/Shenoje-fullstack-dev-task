@@ -76,6 +76,19 @@ test('leaving with unsaved changes asks first', async () => {
   expect(await screen.findByText('Nuk keni asnjë shënim')).toBeTruthy();
 });
 
+test('trashing a note with unsaved changes asks first', async () => {
+  const { requests } = openNote(ownNote, { 'DELETE /notes/7': {} });
+  await userEvent.type(await findTitle(), '!');
+
+  await clickButton('Hidhe në kosh');
+  expect(await screen.findByRole('dialog')).toBeTruthy();
+  expect(requests).not.toContain('DELETE /notes/7');
+
+  await clickButton('Largohu pa ruajtur');
+  expect(await screen.findByText('Nuk keni asnjë shënim')).toBeTruthy();
+  expect(requests).toContain('DELETE /notes/7');
+});
+
 test('leaving after a save does not ask', async () => {
   const { requests } = openNote(ownNote, {
     'PATCH /notes/7': { note: { ...ownNote, title: 'Takimi javor!' } },
