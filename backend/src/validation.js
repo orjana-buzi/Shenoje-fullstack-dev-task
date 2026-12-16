@@ -5,7 +5,9 @@ const MAX_POSTGRES_INTEGER = 2_147_483_647;
 const NO_NULL_CHARACTER = /^[^\0]*$/; // Postgres can't store it.
 
 // Number() would also accept "1e1" and "0x1".
-export const isPositiveInteger = (value) => /^[1-9]\d*$/.test(value);
+const positiveIntegerSchema = z.string().regex(/^[1-9]\d*$/);
+
+export const isPositiveInteger = (value) => positiveIntegerSchema.safeParse(value).success;
 
 // Postgres throws on anything bigger.
 export const fitsInteger = (value) => Number(value) <= MAX_POSTGRES_INTEGER;
