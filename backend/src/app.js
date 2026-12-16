@@ -4,6 +4,7 @@ import { query } from './db.js';
 import { handleError, handleUnknownRoute } from './middleware/errorHandlers.js';
 import { requireUser } from './middleware/requireUser.js';
 import { notesRouter } from './notes/routes.js';
+import { trashRouter } from './trash/routes.js';
 
 export const app = express();
 app.use(cors());
@@ -25,6 +26,7 @@ app.use(['/api/notes', '/api/trash'], requireUser);
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/notes', notesRouter);
+app.use('/api/trash', trashRouter);
 
 app.use(handleUnknownRoute);
 app.use(handleError);
