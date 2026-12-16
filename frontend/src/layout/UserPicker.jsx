@@ -9,7 +9,7 @@ export default function UserPicker() {
       <select
         value={userId}
         onChange={(event) => switchUser(Number(event.target.value))}
-        className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900"
+        className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-base text-slate-900 pointer-fine:text-sm"
       >
         {users.map(({ id, name }) => (
           <option key={id} value={id}>

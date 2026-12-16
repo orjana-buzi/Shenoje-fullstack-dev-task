@@ -42,7 +42,7 @@ export default function NoteList({ title, notesQuery, emptyState }) {
           placeholder="Kërko sipas titullit…"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="w-64 rounded-lg border border-slate-200 px-3 py-1.5 text-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+          className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-base sm:w-64 pointer-fine:text-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
         />
       </PageHeader>
       {notes ? (
