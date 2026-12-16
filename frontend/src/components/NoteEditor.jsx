@@ -79,6 +79,7 @@ export default function NoteEditor({ note }) {
         <div>
           <input
             aria-label="Titulli"
+            spellCheck={false}
             aria-invalid={Boolean(fieldErrors.title)}
             aria-describedby="title-error"
             value={title}
@@ -97,7 +98,7 @@ export default function NoteEditor({ note }) {
           title="Keni ndryshime të paruajtura"
           text="Doni të vazhdoni aty ku e latë?"
           safeLabel="Vazhdo"
-          dangerLabel="Hidhi poshtë"
+          dangerLabel="Fshiji ndryshimet"
           onSafe={continueDraft}
           onDanger={() => setOldDraft(null)}
         />

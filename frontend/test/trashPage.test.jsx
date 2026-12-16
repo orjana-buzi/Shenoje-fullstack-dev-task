@@ -59,7 +59,7 @@ test('bulk delete needs a second click and keeps the failed note selected', asyn
   });
   await userEvent.click(toolbar.getByRole('button', { name: 'Konfirmo fshirjen' }));
 
-  expect(await screen.findByText('1 shënim u fshi përgjithmonë, 1 jo')).toBeTruthy();
+  expect(await screen.findByText('1 shënim u fshi përgjithmonë, 1 dështoi')).toBeTruthy();
   expect(screen.getByText('Ndodhi një gabim në server.')).toBeTruthy();
   expect(screen.queryByText('Retrospektiva')).toBeNull();
   expect(screen.getByRole('checkbox', { name: 'Buxheti' }).checked).toBe(true);

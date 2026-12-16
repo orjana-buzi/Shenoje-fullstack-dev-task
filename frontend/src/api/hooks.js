@@ -132,7 +132,7 @@ const useBulkTrashAction = ({ getPath, method, getVerb }) => {
         showToast({
           title:
             doneIds.length > 0
-              ? `${doneTitle}, ${failedCount} jo`
+              ? `${doneTitle}, ${failedCount} ${failedCount === 1 ? 'dështoi' : 'dështuan'}`
               : `${countNotes(failedCount)} nuk ${getVerb(failedCount)}`,
           message: results.find(({ status }) => status === 'rejected').reason.message,
           isError: true,

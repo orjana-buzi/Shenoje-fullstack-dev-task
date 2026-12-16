@@ -38,6 +38,7 @@ export default function BodyField({ value, onChange, error }) {
           <textarea
             ref={textareaRef}
             aria-label="Përmbajtja"
+            spellCheck={false}
             aria-invalid={Boolean(error)}
             aria-describedby="body-error"
             value={value}

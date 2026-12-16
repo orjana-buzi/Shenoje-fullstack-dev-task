@@ -13,17 +13,26 @@ export default function UserPicker() {
   return (
     <label className="block text-xs text-slate-500">
       Përdoruesi
-      <select
-        value={userId}
-        onChange={handleChange}
-        className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-base text-slate-900 pointer-fine:text-sm"
-      >
-        {users.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-      </select>
+      <span className="relative mt-1 block">
+        <select
+          value={userId}
+          onChange={handleChange}
+          className="w-full appearance-none rounded-md border border-slate-200 bg-white py-1.5 pr-9 pl-2 text-base text-slate-900 pointer-fine:text-sm"
+        >
+          {users.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <svg
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 fill-none stroke-current stroke-2"
+        >
+          <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
     </label>
   );
 }
