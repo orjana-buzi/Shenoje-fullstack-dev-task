@@ -20,7 +20,7 @@ function Toast({ toast, showToast }) {
   return (
     <div className="flex items-start gap-3 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
       <span
-        className={`mt-1.5 size-2 shrink-0 rounded-full ${isError ? 'bg-red-400' : 'bg-emerald-400'}`}
+        className={`mt-0.5 size-2 shrink-0 rounded-full ${isError ? 'bg-red-400' : 'bg-emerald-400'}`}
       />
       <div className="mr-auto">
         <p className="font-medium">{title}</p>

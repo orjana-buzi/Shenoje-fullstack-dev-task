@@ -6,7 +6,7 @@ export default function NoteHeader({ backTo, backLabel, children }) {
       <Link to={backTo} className="mr-auto py-1.5 text-slate-500 hover:text-slate-800">
         ← {backLabel}
       </Link>
-      {children}
+      <div className="flex gap-2">{children}</div>
     </header>
   );
 }

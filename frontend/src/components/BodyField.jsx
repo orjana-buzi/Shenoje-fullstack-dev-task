@@ -42,7 +42,7 @@ export default function BodyField({ value, onChange, error }) {
             aria-describedby="body-error"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className="block h-[60vh] w-full resize-none rounded-lg border border-slate-200 p-3 font-mono text-base pointer-fine:text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+            className="block h-[60vh] w-full resize-none rounded-lg border border-slate-200 p-3 font-mono text-base pointer-fine:text-sm focus:border-brand-500 focus:outline-none"
           />
         </>
       )}

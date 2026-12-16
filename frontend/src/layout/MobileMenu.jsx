@@ -39,9 +39,11 @@ export default function MobileMenu() {
           aria-label="Hap menunë"
           aria-haspopup="dialog"
           onClick={openMenu}
-          className="size-10 rounded-md text-xl text-slate-600 hover:bg-slate-100"
+          className="grid size-10 place-items-center rounded-md text-slate-600 hover:bg-slate-100"
         >
-          ☰
+          <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 stroke-current stroke-[1.5]">
+            <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
+          </svg>
         </button>
         <p className="font-semibold">Shënime Takimesh</p>
       </header>
