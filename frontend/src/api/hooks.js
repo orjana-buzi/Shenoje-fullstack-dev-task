@@ -69,3 +69,40 @@ export const useTrashNote = (noteId) => {
     },
   });
 };
+
+const useTrashAction = (noteId, { path, method, successTitle, errorTitle }) => {
+  const { userId } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const showToast = useToast();
+
+  return useMutation({
+    mutationKey: userKeys.note(userId, String(noteId)),
+    mutationFn: () => apiRequest(path, { userId, method }),
+    onMutate: () => showToast(null),
+    onError: ({ message }) => showToast({ title: errorTitle, message, isError: true }),
+    onSuccess: () => {
+      showToast({ title: successTitle });
+      queryClient.setQueryData(userKeys.list(userId, 'trash'), (notes) =>
+        notes?.filter(({ id }) => id !== noteId),
+      );
+    },
+    // Also after an error: the note may already be gone from the trash.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: userKeys.lists(userId) }),
+  });
+};
+
+export const useRestoreNote = (noteId) =>
+  useTrashAction(noteId, {
+    path: `/trash/${noteId}/restore`,
+    method: 'POST',
+    successTitle: 'Shënimi u rikthye',
+    errorTitle: 'Shënimi nuk u rikthye',
+  });
+
+export const useDeleteNote = (noteId) =>
+  useTrashAction(noteId, {
+    path: `/trash/${noteId}`,
+    method: 'DELETE',
+    successTitle: 'Shënimi u fshi përgjithmonë',
+    errorTitle: 'Shënimi nuk u fshi',
+  });
