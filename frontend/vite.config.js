@@ -9,4 +9,8 @@ export default defineConfig({
     // Calls to /api/* go to the Express backend, so you don't need CORS in dev.
     proxy: { '/api': 'http://localhost:4000' },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './test-support/setup.js',
+  },
 });
